@@ -144,15 +144,9 @@ class Search:
            # Set predecessor of all starting states to None
            previous[start_state.agent_position.to_tuple()] = None
 
-        goal_states = []
-        for goal in goals: 
-            goal_states.append(State(goal, labyrinth))
-
-        previous_position = None
-
         while queue: 
             state = queue.popleft()
-            if state in goal_states:
+            if state.agent_position in goals:
                 return True
 
             for action in actions: 

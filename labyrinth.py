@@ -261,7 +261,9 @@ def create_solvability_constraint(cells, n):
     if cell not in invalid_cells ]
 
     def solvable(partial_assignment: dict):
+
         # Case 1: No entry or no exit is found 
+
         if all(partial_assignment[cell] == 1 for cell in left_border) or all(partial_assignment[cell] == 1 for cell in right_border): 
             return False
 
@@ -277,19 +279,13 @@ def create_solvability_constraint(cells, n):
         
         labyrinth = Labyrinth(values, n)
 
-        # Try every possible exit-entry point combination 
-        for start in entry_points: 
-            for goal in exit_points: 
-                search = Search.BFS(
-                    index_to_coord(start, n),
-                    index_to_coord(goal, n),
-                    labyrinth,
-                )
-                # Return once a valud path was found
-                if search: 
-                    return True 
-        # Fallback if no valid path was found
-        return False
+        # Try all entry and exit points at once
+        starts = [index_to_coord(cell, n) for cell in entry_points]
+        goals = [index_to_coord(cell, n) for cell in exit_points]
+
+        search = Search.BFS(starts, goals, labyrinth)
+
+        return Search.BFS(starts, goals, labyrinth)
 
     
     return Constraint(cells, solvable)
