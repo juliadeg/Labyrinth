@@ -240,7 +240,10 @@ def create_reachability_constraints_new(variables, n: int):
                     reachable = False 
                     break 
 
-        return reachable
+            if reachable:
+                return True
+
+        return False
     return Constraint(variables, reachable_new)
 
 
@@ -326,16 +329,11 @@ def createLabCSP(n: int, minimum_walls: int):
     #block_count = (len(inner) // 2) * 2
     
     #CONSTRAINT: Every INNER block must be reachable from the start 
-    csp.constraints.append(create_reachability_constraints(cells, n))
+    csp.constraints.append(create_reachability_constraints_new(cells, n))
 
     # CONSTRAINT: Labyrinth must be solvable (a path from entry to exit must exist)
     csp.constraints.append(create_solvability_constraint(cells, n))
 
-
-
-    # ISSUE: ASSUMES START AND END ARE ALREADY CHOSEN!!!! 
-    #solvable = PredicateConstraint(var, BFS)
-    #csp.constraints.extend(solvable)
 
     return csp 
 

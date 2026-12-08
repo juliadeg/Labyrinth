@@ -1,7 +1,7 @@
 
 from labyrinth import createLabCSP
 
-n = 6
+n = 5
 csp = createLabCSP(n, minimum_walls=1)
 solution = csp.backtracking_search()
 

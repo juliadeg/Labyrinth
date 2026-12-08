@@ -123,22 +123,36 @@ class Search:
         self.labyrinth = labyrinth 
 
     @staticmethod
-    def BFS(start: Position, goal: Position, labyrinth: Labyrinth) -> bool: 
+    def BFS(start: Position | list[Position], goal: Position | list[Position], labyrinth: Labyrinth) -> bool: 
         queue = deque()
 
-        start_state = State(start, labyrinth)
-        goal_state = State(goal, labyrinth)
+        # Turn start and goal into a list if not already given as such 
+        starts = [start] if isinstance(start, Position) else start
+        goals = [goal] if isinstance(goal, Position) else goal
 
-        queue.append(start_state)
 
         # Store only coordinate tuples for the path reconstruction
-        previous = {start_state.agent_position.to_tuple(): None}
+        previous = {}
+
+        # Add all start states to queue 
+        for start in starts:
+
+           start_state = State(start, labyrinth)
+
+           queue.append(start_state)
+
+           # Set predecessor of all starting states to None
+           previous[start_state.agent_position.to_tuple()] = None
+
+        goal_states = []
+        for goal in goals: 
+            goal_states.append(State(goal, labyrinth))
 
         previous_position = None
 
         while queue: 
             state = queue.popleft()
-            if state == goal_state:
+            if state in goal_states:
                 return True
 
             for action in actions: 

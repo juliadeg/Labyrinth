@@ -303,23 +303,28 @@ class CSP:
 
         # Find all unassigned variables
         curr_unassigned = self._unassigned(partial_assignment)
-        
+
+        # Loop over all constraints 
         for constraint in constraints: 
     
             # Find all variables involved in current constraint 
             curr_scope = constraint.scope 
 
+            # Find unassigned variables in current constraint scope 
             unassigned = list(set(curr_unassigned) & set(curr_scope))
 
+            # Loop through all unassigned variables in current scope 
             for unassigned_var in unassigned: 
-                # Possible values for our unassigned variable 
+
+                # All possible values for current unassigned variable 
                 values = self.domain[unassigned_var]
+
                 # Try all values
                 for value in values.copy(): 
                     partial_assignment[unassigned_var] = value
 
                     # Remove value from domain if it causes an inconsietency
-                    if not self.is_consistent(partial_assignment): 
+                    if not self.is_consistent(partial_assignment, variables=[unassigned_var]): 
                         self.domain[unassigned_var].remove(value)
 
                     # Reset the assignment 
