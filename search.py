@@ -36,6 +36,8 @@ class Position:
 class Labyrinth:
     def __init__(self, grid: list[list[int]] | list[int], n: int | None = None): 
 
+        # self.grid is always list[list[int]]
+
         # Assign n 
         if n is None and isinstance(grid[0], list):
             n_rows = len(grid)
@@ -56,6 +58,10 @@ class Labyrinth:
             self.grid = matrix
         else: 
             self.grid = grid
+
+        # nxn cells
+        self.n_cells = self.n * self.n
+
 
     # Used to write value = labyrinth[pos]
     def __getitem__(self, pos: Position) -> int:
@@ -222,27 +228,29 @@ def flood_fill_helper(position: Position, labyrinth: Labyrinth):
     # 1: Wall
     # 2: Filled
 
-    # Case 1: Labyrinth is list[list[int]]
-    # TO-DO
-
-    # Case 2: Labyrinth is list[int]
-
     # Try all directions 
     for dir in actions: 
+
         new_position = position + dir
 
+        # bound check 
+        if not labyrinth.is_inside(new_position):
+            continue
+
         if labyrinth[new_position] == 1 or labyrinth[new_position] == 2: 
-            return 
-        if new_position == 0: 
-            Labyrinth.grid[coord_to_index(new_position, labyrinth.n)] = 2
+            continue 
+        if labyrinth[new_position] == 0: 
+            labyrinth[new_position] = 2
             flood_fill_helper(new_position, labyrinth)
         
-
 def flood_fill(start: Position, labyrinth: Labyrinth) -> Labyrinth: 
+
+    # TO-DO: [SANITY CHECK] start is inside and empty
 
     labyrinth_copy = deepcopy(labyrinth)
     curr_position = start 
 
+    labyrinth_copy[start] = 2 # Fill current position
     flood_fill_helper(start, labyrinth_copy)
 
     return labyrinth_copy
