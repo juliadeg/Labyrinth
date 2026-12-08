@@ -1,4 +1,5 @@
 from collections import deque
+from copy import deepcopy
 # from labyrinth import grid
 import time
 import visualise as show
@@ -17,7 +18,7 @@ class Position:
 
     def to_tuple(self) -> tuple: 
         return (self.x,self.y)
-    
+
     def __eq__(self, other):
         if not isinstance(other, Position):
             return NotImplemented
@@ -28,9 +29,8 @@ class Position:
         if isinstance(other, Position):
             return Position(self.x + other.x, self.y + other.y)
 
-        # changes original position 
         if isinstance(other, tuple):
-            return Position(other.x + )
+            return Position(self.x + other[0], self.y + other[1])
 
 
 class Labyrinth:
@@ -56,6 +56,15 @@ class Labyrinth:
             self.grid = matrix
         else: 
             self.grid = grid
+
+    # Used to write value = labyrinth[pos]
+    def __getitem__(self, pos: Position) -> int:
+        return self.grid[pos.x][pos.y]
+
+    # Used to write labyrinth[pos] = 2 
+    def __setitem__(self, pos: Position, value: int) -> None:
+        self.grid[pos.x][pos.y] = value
+
 
     def is_wall(self, pos: Position) -> bool: 
         return self.grid[pos.x][pos.y] == 1
@@ -206,19 +215,35 @@ class Search:
 
 
 
-def flood_fill(start: Position, labyrinth: Labyrinth): 
-    # Case distinction 
-    # Case 1: Labyrinth is list[int]
-    # Case 2: Labyrinth is list[list[int]]
+def flood_fill_helper(position: Position, labyrinth: Labyrinth): 
+    from labyrinth import coord_to_index
 
+    # 0: Empty 
+    # 1: Wall
+    # 2: Filled
 
-    curr_position = start 
+    # Case 1: Labyrinth is list[list[int]]
+    # TO-DO
+
+    # Case 2: Labyrinth is list[int]
 
     # Try all directions 
     for dir in actions: 
-        if curr_position + 
+        new_position = position + dir
 
+        if labyrinth[new_position] == 1 or labyrinth[new_position] == 2: 
+            return 
+        if new_position == 0: 
+            Labyrinth.grid[coord_to_index(new_position, labyrinth.n)] = 2
+            flood_fill_helper(new_position, labyrinth)
+        
 
+def flood_fill(start: Position, labyrinth: Labyrinth) -> Labyrinth: 
 
-    return 
+    labyrinth_copy = deepcopy(labyrinth)
+    curr_position = start 
+
+    flood_fill_helper(start, labyrinth_copy)
+
+    return labyrinth_copy
 
