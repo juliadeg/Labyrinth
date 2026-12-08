@@ -199,51 +199,35 @@ def create_reachability_constraints(variables, n: int):
 # New version uses floodfill instead of BFS 
 def create_reachability_constraints_new(variables, n: int): 
 
-    def reachable_new(assignment: dict):  
+    entrance_positions = [
+        (cell, index_to_coord(cell, n))
+        for cell in variables
+        if is_left_border(cell, n) and not is_top_border(cell, n)
+        and not is_bottom_border(cell, n)
+    ]
+    inner_positions = [
+        (cell, index_to_coord(cell, n))
+        for cell in variables if not is_border(cell, n)
+    ]
 
-        temp_assignment = assignment.copy()
+    def reachable_new(assignment: dict):
+        entrances = [pos for cell, pos in entrance_positions if assignment[cell] in (0, None)]
+        if not entrances:
+            return False
 
-        border_variables = [x for x in variables if is_border(x, n)]
-        inner_variables = [x for x in variables if x not in border_variables]
-        
-        # Assign all unassigned fields to 0
-        for i in range(len(temp_assignment)):
-            if temp_assignment[i] is None: 
-                temp_assignment[i] = 0
+        required = [pos for cell, pos in inner_positions if assignment[cell] == 0]
+        if not required:
+            return True
 
-        # Consider every possible entry points
-
-        entry_points = [] # List of possible entry variables 
-
-        for cell in border_variables: 
-            if is_left_border(cell, n) and not is_top_border(cell, n) and not is_bottom_border(cell, n) and temp_assignment[cell] == 0: 
-                entry_points.append(cell)
-
-        values = [ temp_assignment[variable] for variable in variables ]
-
-        # Generate labyrinth based on current assignment
+        values = [0 if assignment[cell] is None else assignment[cell] for cell in variables]
         labyrinth = Labyrinth(values, n)
 
-        # We need to find a SINGLE entry that can reach all required cells 
-        for entry in entry_points:
-            reachable = True 
-            # Run floodfill from the entry point 
-            filled_labyrinth = flood_fill(index_to_coord(entry, n), labyrinth)
+        # The paths are undirected, so one required cell identifies the component.
+        filled = flood_fill(required[0], labyrinth)
+        return all(filled[pos] == 2 for pos in required) and any(
+            filled[pos] == 2 for pos in entrances
+        )
 
-            # Check if all inner variables are filled: 
-            for cell in inner_variables: 
-                # Skip walls and unassigned variables 
-                if temp_assignment[cell] == 1 or assignment[cell] is None:
-                    continue
-                # If an open cell was not filled i.e. not reachable, break and try next entry point 
-                if filled_labyrinth[index_to_coord(cell,n)] != 2: 
-                    reachable = False 
-                    break 
-
-            if reachable:
-                return True
-
-        return False
     return Constraint(variables, reachable_new)
 
 
