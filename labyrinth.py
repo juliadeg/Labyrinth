@@ -9,11 +9,11 @@ from search import (
     Search,
     State, 
     Labyrinth,
-    Position
+    Position,
+    flood_fill
 )
 
 from collections import deque
-
 
 
 def permutate(default, k, n): 
@@ -194,6 +194,55 @@ def create_reachability_constraints(variables, n: int):
         return False 
 
     return Constraint(variables, reachable)
+
+
+# New version uses floodfill instead of BFS 
+def create_reachability_constraints_new(variables, n: int): 
+
+    def reachable_new(assignment: dict):  
+
+        temp_assignment = assignment.copy()
+
+        border_variables = [x for x in variables if is_border(x, n)]
+        inner_variables = [x for x in variables if x not in border_variables]
+        
+        # Assign all unassigned fields to 0
+        for i in range(len(temp_assignment)):
+            if temp_assignment[i] is None: 
+                temp_assignment[i] = 0
+
+        # Consider every possible entry points
+
+        entry_points = [] # List of possible entry variables 
+
+        for cell in border_variables: 
+            if is_left_border(cell, n) and not is_top_border(cell, n) and not is_bottom_border(cell, n) and temp_assignment[cell] == 0: 
+                entry_points.append(cell)
+
+        values = [ temp_assignment[variable] for variable in variables ]
+
+        # Generate labyrinth based on current assignment
+        labyrinth = Labyrinth(values, n)
+
+        # We need to find a SINGLE entry that can reach all required cells 
+        for entry in entry_points:
+            reachable = True 
+            # Run floodfill from the entry point 
+            filled_labyrinth = flood_fill(index_to_coord(entry, n), labyrinth)
+
+            # Check if all inner variables are filled: 
+            for cell in inner_variables: 
+                # Skip walls and unassigned variables 
+                if temp_assignment[cell] == 1 or assignment[cell] is None:
+                    continue
+                # If an open cell was not filled i.e. not reachable, break and try next entry point 
+                if filled_labyrinth[index_to_coord(cell,n)] != 2: 
+                    reachable = False 
+                    break 
+
+        return reachable
+    return Constraint(variables, reachable_new)
+
 
 
 def create_solvability_constraint(cells, n):
